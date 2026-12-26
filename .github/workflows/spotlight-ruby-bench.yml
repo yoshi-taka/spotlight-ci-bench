@@ -1,0 +1,25 @@
+name: ruby-spotlight-bench
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ./ruby_bench.sh control
+  disabled:
+    needs: control
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disable Spotlight indexing
+        run: |
+          sudo mdutil -a -i off
+          sudo mdutil -X /
+      - run: bash ./ruby_bench.sh disabled
