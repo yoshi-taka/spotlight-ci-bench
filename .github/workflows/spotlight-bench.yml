@@ -7,14 +7,14 @@ permissions:
 
 jobs:
   control:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: bash ./bench.sh control
   disabled:
     needs: control
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
