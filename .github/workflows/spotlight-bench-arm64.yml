@@ -1,0 +1,34 @@
+name: spotlight-bench-arm64
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: Runner label
+        required: false
+        default: macos-26
+        type: choice
+        options:
+          - macos-26
+          - macos-15
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ./bench.sh control
+  disabled:
+    needs: control
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disable Spotlight indexing
+        run: |
+          sudo mdutil -a -i off
+          sudo mdutil -X /
+      - run: bash ./bench.sh disabled

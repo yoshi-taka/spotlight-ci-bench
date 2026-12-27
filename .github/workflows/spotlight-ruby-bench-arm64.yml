@@ -1,0 +1,44 @@
+name: ruby-spotlight-bench-arm64
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        description: Runner label
+        required: false
+        default: macos-26
+        type: choice
+        options:
+          - macos-26
+          - macos-15
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ./ruby_bench.sh control
+  disabled:
+    needs: control
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Disable Spotlight indexing
+        run: |
+          sudo mdutil -a -i off
+          sudo mdutil -X /
+      - run: bash ./ruby_bench.sh disabled
