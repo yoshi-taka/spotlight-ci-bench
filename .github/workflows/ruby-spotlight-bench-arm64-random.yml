@@ -1,0 +1,41 @@
+name: ruby-spotlight-bench-arm64-random
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: pair-${{ matrix.pair }}-${{ matrix.variant }}
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pair: 1, variant: control }
+          - { pair: 1, variant: disabled }
+          - { pair: 2, variant: control }
+          - { pair: 2, variant: disabled }
+          - { pair: 3, variant: disabled }
+          - { pair: 3, variant: control }
+          - { pair: 4, variant: disabled }
+          - { pair: 4, variant: control }
+          - { pair: 5, variant: control }
+          - { pair: 5, variant: disabled }
+          - { pair: 6, variant: disabled }
+          - { pair: 6, variant: control }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record runner
+        run: |
+          echo "host=$(hostname)"
+          echo "product=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)"
+          echo "load=$(uptime)"
+      - name: Disable Spotlight indexing
+        if: ${{ matrix.variant == 'disabled' }}
+        run: |
+          sudo mdutil -a -i off
+          sudo mdutil -X /
+      - run: bash ./ruby_bench.sh ${{ matrix.variant }}
